@@ -1,35 +1,32 @@
-EVENTOS STUDIO MÁRIO — atualização multi-eventos e abertura móvel
-==================================================================
+EVENTOS STUDIO MÁRIO — atualização RSVP
+========================================
 
 Implementado nesta versão
-- Criação de eventos com nome e tipo obrigatório (casamento, aniversário, formatura, baptizado, baby shower, noivado, alembamento, conferência, empresarial, concerto, festival, gala ou outro).
-- Seletor de evento ativo no administrador e listagem de eventos existentes.
-- Separação persistente de convites, RSVP, totais, fotos, tema/configuração e programação por evento.
-- Links públicos independentes no formato /?evento=slug-do-evento.
-- Links WhatsApp dos convites apontam para o evento correto.
-- Envelope de abertura redesenhado em formato vertical, com selo central, animação ao toque e enquadramento adaptado a ecrãs móveis.
-- Mantidos os convites, RSVP, PINs e fotografias antigos no evento principal.
-- Não existe botão de eliminação de eventos nesta versão, para proteger os dados.
+- Formulário público de RSVP com consulta do PIN.
+- Confirmação/recusa de presença.
+- Pergunta sobre o número de pessoas que irão ao evento.
+- Validação no servidor para impedir que o número confirmado ultrapasse o limite do convite.
+- Persistência no D1 através da tabela rsvps.
+- Aba RSVP no painel de administração, com totais de pessoas confirmadas, convites confirmados, pendentes e recusados.
+- Melhorias responsivas para telemóveis e tablets.
+- Os temas e animações originais foram preservados.
 
-Testes locais executados
-- node --check em app.js, admin.js, core.js e _worker.js: aprovado.
-- Migração aplicada numa base SQLite simulada com dados prévios: aprovado.
-- Verificado que o convite, RSVP e fotografia antigos permanecem ligados ao evento principal: aprovado.
-- Criados eventos de teste "Evento do Miguel" e "Evento do Pedro"; consultas de convites por evento devolveram apenas os registos correspondentes: aprovado.
-- schema.sql executado numa base SQLite vazia: aprovado.
+Testes executados localmente
+- Verificação de sintaxe JavaScript com `node --check`: app.js, admin.js e _worker.js sem erros.
+- Execução de schema.sql numa base SQLite de teste: sucesso.
+- Reexecução da migração: sucesso (idempotente).
+- Inserção e leitura de RSVP associado a convite existente: sucesso.
+- Verificação estática das rotas /api/rsvp e /api/rsvps e da integração das abas: sucesso.
 
-Limites dos testes
-- Não foi possível testar no Cloudflare real, pois não há acesso às bindings D1/R2 nem à conta do proprietário.
-- O enquadramento foi ajustado por CSS responsivo, mas a validação visual final em diferentes modelos de telemóvel depende de testar o deployment no dispositivo. Se for enviada a captura de ecrã referida, é possível afinar o enquadramento com base nela.
+A validar no ambiente Cloudflare real
+Este ambiente não tem acesso às bindings D1/R2 nem às credenciais Cloudflare do proprietário. Por isso não é possível afirmar que o deployment remoto foi testado.
+Antes de publicar:
+1. Execute novamente o schema.sql atualizado na MESMA base D1 já ligada ao projeto. Não crie outra base.
+2. Publique os ficheiros atualizados.
+3. Teste um PIN real: confirmar 2 pessoas num convite com limite 3.
+4. Verifique a contagem no painel administrativo.
+5. Tente confirmar mais pessoas do que o limite e confirme que o servidor rejeita.
+6. Teste a opção de não comparecer.
 
-MIGRAÇÃO OBRIGATÓRIA PARA BASE EXISTENTE
-1. No Cloudflare Dashboard, abrir D1 e selecionar a MESMA base de dados já usada pelo site.
-2. Abrir o SQL Console.
-3. Copiar e executar o conteúdo de migracao-multieventos.sql UMA ÚNICA VEZ.
-4. Não executar schema.sql sobre a base existente como substituto da migração; schema.sql é para instalações novas.
-5. Publicar todos os ficheiros do ZIP atualizado.
-6. Abrir /admin.html, entrar, criar um evento de teste com nome e tipo, selecioná-lo e gerar um convite.
-7. Confirmar que o convite aparece apenas nesse evento e que o link público contém ?evento=slug.
-8. Abrir o link público num telemóvel e testar o selo/abertura.
-
-A migração adiciona a tabela events e duas colunas event_id com valor padrão 'principal'. Não apaga registos, não altera IDs/PINs e não remove as respostas RSVP existentes.
+Compatibilidade
+A migração só acrescenta a tabela rsvps e um índice, ambos com IF NOT EXISTS. Não elimina nem altera registos existentes em invites, settings ou photos.

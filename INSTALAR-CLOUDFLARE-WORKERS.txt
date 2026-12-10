@@ -5,12 +5,12 @@ Este pacote mantém todos os ficheiros originais na raiz e adiciona wrangler.jso
 
 ANTES DE PUBLICAR
 1. Confirme no painel Cloudflare que o Worker existente se chama estudio-convites.
-2. Se a D1 eventos-studio-mario já contém os dados da versão anterior do site, execute `migracao-multieventos.sql` UMA ÚNICA VEZ na consola SQL. Não execute schema.sql novamente na base existente. Se for uma base completamente nova, execute schema.sql uma vez.
+2. Abra a D1 eventos-studio-mario e execute uma única vez todo o conteúdo de schema.sql na consola SQL. Se já executou este esquema, não precisa repeti-lo.
 3. O wrangler.jsonc já associa DB à D1 indicada e PHOTOS ao bucket R2 eventosmg.
 4. Configure no Worker, em Configurações > Variáveis e segredos, dois segredos: ADMIN_PASSWORD (a palavra-passe que escolher) e SESSION_SECRET (uma chave aleatória longa, diferente da palavra-passe). Não coloque os valores neste ZIP nem no GitHub.
 
 PUBLICAÇÃO
-Depois da migração, publique todos os ficheiros deste ZIP. Este ZIP é preparado para publicação de um Worker com código e ativos estáticos. Não cole apenas o conteúdo de _worker.js no editor vazio: isso não envia os ficheiros do site nem as associações. Publique o conteúdo da pasta raiz por GitHub ligado ao Worker ou através do Wrangler. Não crie outro Worker. Se usar GitHub, confirme que a integração lê wrangler.jsonc e que a raiz do projeto é a raiz deste ZIP.
+Este ZIP é preparado para publicação de um Worker com código e ativos estáticos. Não cole apenas o conteúdo de _worker.js no editor vazio: isso não envia os ficheiros do site nem as associações. Publique o conteúdo da pasta raiz por GitHub ligado ao Worker ou através do Wrangler. Não crie outro Worker. Se usar GitHub, confirme que a integração lê wrangler.jsonc e que a raiz do projeto é a raiz deste ZIP.
 
 CONFIGURAÇÃO
 - Worker: estudio-convites
