@@ -1,10 +1,8 @@
-
 {
   "name": "estudio-convites",
   "main": "./_worker.js",
   "compatibility_date": "2026-12-10",
   "workers_dev": true,
-
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
@@ -12,7 +10,6 @@
       "/api/*"
     ]
   },
-
   "d1_databases": [
     {
       "binding": "DB",
@@ -20,7 +17,6 @@
       "database_id": "8efcaaad-f70d-4f80-bc0d-7dc7a36e2c96"
     }
   ],
-
   "r2_buckets": [
     {
       "binding": "PHOTOS",
