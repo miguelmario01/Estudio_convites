@@ -1,0 +1,24 @@
+EVENTOS STUDIO MÁRIO — configuração Cloudflare Workers
+
+IMPORTANTE
+Este pacote mantém todos os ficheiros originais na raiz e adiciona wrangler.jsonc e .assetsignore. O Worker está configurado para o nome existente estudio-convites, para a D1 eventos-studio-mario e para o bucket R2 eventosmg.
+
+ANTES DE PUBLICAR
+1. Confirme no painel Cloudflare que o Worker existente se chama estudio-convites.
+2. Abra a D1 eventos-studio-mario e execute uma única vez todo o conteúdo de schema.sql na consola SQL. Se já executou este esquema, não precisa repeti-lo.
+3. O wrangler.jsonc já associa DB à D1 indicada e PHOTOS ao bucket R2 eventosmg.
+4. Configure no Worker, em Configurações > Variáveis e segredos, dois segredos: ADMIN_PASSWORD (a palavra-passe que escolher) e SESSION_SECRET (uma chave aleatória longa, diferente da palavra-passe). Não coloque os valores neste ZIP nem no GitHub.
+
+PUBLICAÇÃO
+Este ZIP é preparado para publicação de um Worker com código e ativos estáticos. Não cole apenas o conteúdo de _worker.js no editor vazio: isso não envia os ficheiros do site nem as associações. Publique o conteúdo da pasta raiz por GitHub ligado ao Worker ou através do Wrangler. Não crie outro Worker. Se usar GitHub, confirme que a integração lê wrangler.jsonc e que a raiz do projeto é a raiz deste ZIP.
+
+CONFIGURAÇÃO
+- Worker: estudio-convites
+- Entrada: _worker.js
+- Ativos: pasta raiz (./), binding ASSETS
+- D1: DB -> eventos-studio-mario
+- R2: PHOTOS -> eventosmg
+- Rotas API executadas pelo Worker: /api/*
+
+SEGURANÇA E TESTE
+Depois de publicar e guardar os dois segredos, abra /admin.html (ou a rota administrativa já utilizada pelo site) e entre com ADMIN_PASSWORD. Não partilhe a palavra-passe nem SESSION_SECRET. Mantenha o ZIP original guardado como cópia de segurança.
