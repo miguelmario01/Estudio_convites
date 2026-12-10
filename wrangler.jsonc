@@ -24,7 +24,7 @@
     }
   ]
 }
-{
+
   // ...
   "vars": {
     "SESSION_SECRET": "R7xK9mQ2vL8pN4wF6zB1cH5jT3aD0sG8uE2yP9kM6qW4"
