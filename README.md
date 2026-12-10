@@ -70,3 +70,10 @@ O ficheiro `schema.sql` é obrigatório. Os nomes das bindings e secrets são se
 A migração segura foi adicionada ao `schema.sql`: cria apenas a tabela `rsvps` e o respetivo índice com `IF NOT EXISTS`, sem apagar nem alterar convites, definições ou fotografias. Execute novamente o conteúdo atualizado de `schema.sql` na mesma base D1 antes do deployment (os comandos existentes são idempotentes).
 
 O convidado consulta o PIN na página pública, vê o limite autorizado do convite e pode confirmar o número de pessoas (nunca acima do limite) ou informar que não comparecerá. A resposta é gravada no D1. O painel `/admin.html` tem a aba RSVP com totais de pessoas confirmadas, convites confirmados, pendentes e recusas.
+
+
+## Atualização multi-eventos (base D1 já existente)
+
+Antes de publicar esta versão, execute `migracao-multieventos.sql` UMA ÚNICA VEZ no SQL Console da mesma base D1 que o projeto já utiliza. Esta migração preserva os convites, PINs, RSVPs e fotografias existentes e associa-os ao evento principal. Não use `schema.sql` para migrar uma base existente; esse ficheiro destina-se a instalações novas.
+
+Depois publique todos os ficheiros. No administrador, abra a aba **Eventos**, informe o nome do evento e selecione obrigatoriamente o tipo. Cada evento terá link público próprio no formato `/?evento=slug`.

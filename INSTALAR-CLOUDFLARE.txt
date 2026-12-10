@@ -10,10 +10,11 @@ O ZIP não contém palavras-passe, tokens ou credenciais. Para o backend funcion
 
 Extraia o ZIP e envie **todos os ficheiros diretamente para a raiz do repositório GitHub**. Não crie uma pasta adicional. O ficheiro `_worker.js` ativa o modo avançado do Cloudflare Pages.
 
-### 2. Criar a base D1
+### 2. Base D1 — atenção à diferença entre instalação nova e atualização
 
-No Cloudflare, abra **Workers & Pages → D1 SQL Database → Create database**. Crie uma base, por exemplo `eventos-studio-mario`.
-Abra a consola SQL dessa base, copie todo o conteúdo de `schema.sql` e execute uma vez.
+**Se já usas a base D1 da versão anterior deste website:** NÃO cries outra base e NÃO voltes a executar `schema.sql`. Abre a MESMA base D1, entra no SQL Console e executa o ficheiro `migracao-multieventos.sql` UMA ÚNICA VEZ. Esta migração preserva os convites, PINs, RSVP e fotos já existentes.
+
+**Só numa instalação completamente nova:** cria a base D1 e executa `schema.sql` uma vez.
 
 Depois, no projeto Pages: **Settings → Bindings → Add → D1 database**. Defina o nome da variável como exatamente `DB` e selecione a base criada. Guarde.
 
@@ -64,4 +65,4 @@ Guarde e faça um novo deployment. O Pages deve reconhecer `_worker.js` em Advan
 
 O ZIP original guardava convites, definições e fotos no navegador local. Esses registos não estão dentro do ZIP. Na primeira entrada no painel, a nova versão tenta importá-los automaticamente do navegador onde os dados antigos existem, desde que a base D1 remota ainda esteja vazia. Faça a primeira entrada no mesmo navegador usado no painel antigo. Não limpe o armazenamento do navegador antigo até confirmar a migração.
 
-O ficheiro `schema.sql` é obrigatório. Os nomes das bindings e secrets são sensíveis a maiúsculas/minúsculas: `DB`, `PHOTOS`, `ADMIN_PASSWORD`, `SESSION_SECRET`.
+Para atualizar uma base existente, o ficheiro obrigatório é `migracao-multieventos.sql` (executar apenas uma vez). Para uma base nova, use `schema.sql`. Os nomes das bindings e secrets são sensíveis a maiúsculas/minúsculas: `DB`, `PHOTOS`, `ADMIN_PASSWORD`, `SESSION_SECRET`.
