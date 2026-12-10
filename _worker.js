@@ -22,6 +22,17 @@ async function handle(req,env){if(!env.DB||!env.PHOTOS)return json({error:"Confi
  if(p==="/api/config"&&m==="GET")return json({config:await config(env)});
  if(p==="/api/timeline"&&m==="GET"){const row=await env.DB.prepare("SELECT value FROM settings WHERE key='timeline'").first();let items=[];try{items=row?JSON.parse(row.value):[]}catch{}return json({timeline:items})}
  if(p==="/api/invites/lookup"&&m==="GET"){const pin=(u.searchParams.get("pin")||"").replace(/\D/g,"");if(!/^\d{6}$/.test(pin))return json({error:"Introduza um PIN de 6 dígitos."},400);const i=await env.DB.prepare("SELECT id,name,guests,pin,used_at AS used FROM invites WHERE pin=?").bind(pin).first();return i?json({invite:i}):json({error:"PIN não encontrado. Confira os 6 dígitos do seu convite."},404)}
+ if(p==="/api/rsvp"&&m==="POST"){
+  const b=await req.json().catch(()=>({})),pin=String(b.pin||"").replace(/\\D/g,""),attending=b.attending!==false;
+  if(!/^\\d{6}$/.test(pin))return json({error:"PIN inválido."},400);
+  const i=await env.DB.prepare("SELECT id,name,guests FROM invites WHERE pin=?").bind(pin).first();
+  if(!i)return json({error:"Convite não encontrado."},404);
+  const attendees=attending?Number(b.attendees):0;
+  if(attending&&(!Number.isInteger(attendees)||attendees<1||attendees>i.guests))return json({error:`Indique entre 1 e ${i.guests} pessoa(s).`},400);
+  const note=String(b.note||"").trim().slice(0,500),now=Date.now();
+  await env.DB.prepare("INSERT INTO rsvps(invite_id,attending,attendees,note,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(invite_id) DO UPDATE SET attending=excluded.attending,attendees=excluded.attendees,note=excluded.note,updated_at=excluded.updated_at").bind(i.id,attending?1:0,attendees,note,now).run();
+  return json({ok:true,name:i.name,attending,attendees});
+ }
  if(p.startsWith("/api/photos/")&&m==="GET"){const id=decodeURIComponent(p.slice(12));const row=await env.DB.prepare("SELECT object_key,content_type,name FROM photos WHERE id=?").bind(id).first();if(!row)return new Response("Not found",{status:404});const obj=await env.PHOTOS.get(row.object_key);if(!obj)return new Response("Not found",{status:404});return new Response(obj.body,{headers:{"Content-Type":row.content_type,"Cache-Control":"public, max-age=3600","Content-Disposition":"inline; filename*=UTF-8''"+encodeURIComponent(row.name)}})}
  if(p==="/api/photos"&&m==="GET")return json({photos:await photos(env)})
  await requireAdmin(req,env);
@@ -29,6 +40,11 @@ async function handle(req,env){if(!env.DB||!env.PHOTOS)return json({error:"Confi
  if(p==="/api/config"&&m==="PUT"){const c=await req.json();return json({config:await putConfig(env,c)})}
  if(p==="/api/timeline"&&m==="PUT"){const b=await req.json(),items=Array.isArray(b.timeline)?b.timeline.slice(0,40):[];const safe=items.map((x,i)=>({id:String(x.id||crypto.randomUUID()),time:String(x.time||'').slice(0,5),title:String(x.title||'Etapa').trim().slice(0,100),description:String(x.description||'').trim().slice(0,300),icon:String(x.icon||'✨').slice(0,8),done:!!x.done,order:i}));await env.DB.prepare("INSERT INTO settings(key,value) VALUES('timeline',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(safe)).run();return json({timeline:safe})}
  if(p==="/api/invites"&&m==="GET")return json({invites:await invites(env)});
+ if(p==="/api/rsvps"&&m==="GET"){
+  const {results=[]}=await env.DB.prepare("SELECT i.id,i.name,i.guests,i.pin,r.attending,r.attendees,r.note,r.updated_at FROM invites i LEFT JOIN rsvps r ON r.invite_id=i.id ORDER BY r.updated_at DESC,i.created_at DESC").all();
+  const summary=results.reduce((a,r)=>{if(r.attending===1){a.confirmedInvites++;a.confirmedPeople+=Number(r.attendees)||0}else if(r.attending===0)a.declined++;else a.pending++;return a},{confirmedInvites:0,confirmedPeople:0,declined:0,pending:0});
+  return json({rsvps:results,summary});
+ }
  if(p==="/api/invites"&&m==="POST"){const b=await req.json(),name=String(b.name||"").trim(),guests=Math.min(30,Math.max(1,Number(b.guests)||1));if(!name||name.length>120)return json({error:"Indique um nome válido (máximo 120 caracteres)."},400);let pin;for(let n=0;n<12;n++){pin=String(crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000);if(!await env.DB.prepare("SELECT id FROM invites WHERE pin=?").bind(pin).first())break}const id=crypto.randomUUID().replace(/-/g,"").slice(0,16);await env.DB.prepare("INSERT INTO invites(id,name,guests,pin,created_at) VALUES(?,?,?,?,?)").bind(id,name,guests,pin,Date.now()).run();return json({invite:{id,name,guests,pin,used:null}},201)}
  if(p.startsWith("/api/invites/")&&m==="DELETE"){const id=decodeURIComponent(p.slice(13));await env.DB.prepare("DELETE FROM invites WHERE id=?").bind(id).run();return json({ok:true})}
  if(p==="/api/invites/import"&&m==="POST"){const b=await req.json(),list=Array.isArray(b.invites)?b.invites:[];if(list.length>5000)return json({error:"Importação excede 5000 convites."},400);for(const i of list){if(!i.id||!i.pin||!/^\d{6}$/.test(String(i.pin)))continue;await env.DB.prepare("INSERT INTO invites(id,name,guests,pin,used_at,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,guests=excluded.guests,pin=excluded.pin,used_at=excluded.used_at").bind(String(i.id),String(i.name||"Convidado").slice(0,120),Math.max(1,Number(i.guests)||1),String(i.pin),i.used?Number(i.used):null,Date.now()).run()}return json({ok:true})}

@@ -19,3 +19,14 @@ CREATE TABLE IF NOT EXISTS photos (
   content_type TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
+
+-- RSVP: tabela adicional, não altera nem apaga convites existentes.
+CREATE TABLE IF NOT EXISTS rsvps (
+  invite_id TEXT PRIMARY KEY,
+  attending INTEGER NOT NULL DEFAULT 1,
+  attendees INTEGER NOT NULL DEFAULT 1,
+  note TEXT NOT NULL DEFAULT '',
+  updated_at INTEGER NOT NULL,
+  FOREIGN KEY(invite_id) REFERENCES invites(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_rsvps_attending ON rsvps(attending);

@@ -65,3 +65,8 @@ Guarde e faça um novo deployment. O Pages deve reconhecer `_worker.js` em Advan
 O ZIP original guardava convites, definições e fotos no navegador local. Esses registos não estão dentro do ZIP. Na primeira entrada no painel, a nova versão tenta importá-los automaticamente do navegador onde os dados antigos existem, desde que a base D1 remota ainda esteja vazia. Faça a primeira entrada no mesmo navegador usado no painel antigo. Não limpe o armazenamento do navegador antigo até confirmar a migração.
 
 O ficheiro `schema.sql` é obrigatório. Os nomes das bindings e secrets são sensíveis a maiúsculas/minúsculas: `DB`, `PHOTOS`, `ADMIN_PASSWORD`, `SESSION_SECRET`.
+
+## Confirmação de presença (RSVP) — atualização
+A migração segura foi adicionada ao `schema.sql`: cria apenas a tabela `rsvps` e o respetivo índice com `IF NOT EXISTS`, sem apagar nem alterar convites, definições ou fotografias. Execute novamente o conteúdo atualizado de `schema.sql` na mesma base D1 antes do deployment (os comandos existentes são idempotentes).
+
+O convidado consulta o PIN na página pública, vê o limite autorizado do convite e pode confirmar o número de pessoas (nunca acima do limite) ou informar que não comparecerá. A resposta é gravada no D1. O painel `/admin.html` tem a aba RSVP com totais de pessoas confirmadas, convites confirmados, pendentes e recusas.
