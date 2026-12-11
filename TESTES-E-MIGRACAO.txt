@@ -1,32 +1,32 @@
-EVENTOS STUDIO MÁRIO — atualização RSVP
-========================================
+EVENTOS STUDIO MÁRIO — atualização de eventos, convites e animações
+==================================================================
 
 Implementado nesta versão
-- Formulário público de RSVP com consulta do PIN.
-- Confirmação/recusa de presença.
-- Pergunta sobre o número de pessoas que irão ao evento.
-- Validação no servidor para impedir que o número confirmado ultrapasse o limite do convite.
-- Persistência no D1 através da tabela rsvps.
-- Aba RSVP no painel de administração, com totais de pessoas confirmadas, convites confirmados, pendentes e recusados.
-- Melhorias responsivas para telemóveis e tablets.
-- Os temas e animações originais foram preservados.
+- Gestão de múltiplos eventos independentes no painel: anfitrião/homenageado, tipo, título, data, local e limite total.
+- Cada evento tem um endereço público próprio no formato /?evento=slug.
+- Convites, PINs, RSVP, check-in, programação, configuração visual e fotos são separados por evento.
+- O servidor impede gerar convites acima da capacidade total definida para aquele evento.
+- Abertura de convite em ecrã inteiro com envelope, selo central e animação de abertura.
+- Dez fundos vetoriais escaláveis: casamento, aniversário, formatura, baptizado, noivado, alembamento/africano, empresarial, concerto, festa e gala.
+- Programação apresentada como cenas individuais, com transição animada, avanço automático e botões de navegação.
+- Preservados o painel, PIN/QR, RSVP, check-in, galeria e a estrutura de ficheiros na raiz.
 
 Testes executados localmente
-- Verificação de sintaxe JavaScript com `node --check`: app.js, admin.js e _worker.js sem erros.
-- Execução de schema.sql numa base SQLite de teste: sucesso.
-- Reexecução da migração: sucesso (idempotente).
-- Inserção e leitura de RSVP associado a convite existente: sucesso.
-- Verificação estática das rotas /api/rsvp e /api/rsvps e da integração das abas: sucesso.
+- `node --check` em app.js, admin.js, core.js e _worker.js.
+- Execução do schema.sql numa base SQLite de teste.
+- Teste da criação do evento principal e da migração das colunas event_id.
+- Verificação de integridade do ZIP final.
 
-A validar no ambiente Cloudflare real
-Este ambiente não tem acesso às bindings D1/R2 nem às credenciais Cloudflare do proprietário. Por isso não é possível afirmar que o deployment remoto foi testado.
-Antes de publicar:
-1. Execute novamente o schema.sql atualizado na MESMA base D1 já ligada ao projeto. Não crie outra base.
-2. Publique os ficheiros atualizados.
-3. Teste um PIN real: confirmar 2 pessoas num convite com limite 3.
-4. Verifique a contagem no painel administrativo.
-5. Tente confirmar mais pessoas do que o limite e confirme que o servidor rejeita.
-6. Teste a opção de não comparecer.
+Importante sobre o ambiente Cloudflare
+Não tenho acesso às bindings, aos dados reais nem aos logs do Cloudflare; portanto, não afirmo que o deployment remoto foi testado. O Worker cria automaticamente a tabela events e acrescenta event_id às tabelas invites e photos quando recebe pedidos. A migração associa os registos antigos ao evento principal `principal` sem apagar convites, RSVP, definições ou fotografias.
 
-Compatibilidade
-A migração só acrescenta a tabela rsvps e um índice, ambos com IF NOT EXISTS. Não elimina nem altera registos existentes em invites, settings ou photos.
+Publicação
+1. Guarde uma cópia do ZIP e não apague a versão que está publicada.
+2. Carregue os ficheiros desta versão na raiz do mesmo projeto/Worker.
+3. Confirme que DB está ligada à nova D1 e PHOTOS ao bucket eventosmg.
+4. O wrangler.jsonc já contém o ID da nova D1 indicado para este projeto.
+5. Faça o deployment e abra /admin.html.
+6. Na aba Eventos, crie um evento de teste, selecione-o, crie um convite e teste a página pública indicada pelo painel.
+7. Confirme RSVP, limite de convidados, programação e check-in antes de usar em eventos reais.
+
+Os fundos incluídos são ilustrações vetoriais próprias, escaláveis em ecrãs de alta resolução. Fotografias reais de pessoas, espaços e decoração podem ser carregadas na galeria de cada evento.

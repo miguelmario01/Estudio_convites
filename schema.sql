@@ -3,13 +3,28 @@ CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
+-- Eventos independentes (cada anfitrião tem página e gestão próprias).
+CREATE TABLE IF NOT EXISTS events (
+  id TEXT PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,
+  type TEXT NOT NULL,
+  honoree TEXT NOT NULL,
+  title TEXT NOT NULL,
+  date TEXT NOT NULL DEFAULT '',
+  place TEXT NOT NULL DEFAULT '',
+  guests_limit INTEGER NOT NULL DEFAULT 500,
+  theme INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS invites (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   guests INTEGER NOT NULL DEFAULT 1,
   pin TEXT NOT NULL UNIQUE,
   used_at INTEGER,
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  event_id TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_invites_pin ON invites(pin);
 CREATE TABLE IF NOT EXISTS photos (
@@ -17,7 +32,8 @@ CREATE TABLE IF NOT EXISTS photos (
   name TEXT NOT NULL,
   object_key TEXT NOT NULL UNIQUE,
   content_type TEXT NOT NULL,
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  event_id TEXT
 );
 
 -- RSVP: tabela adicional, não altera nem apaga convites existentes.

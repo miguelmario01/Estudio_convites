@@ -70,3 +70,15 @@ O ficheiro `schema.sql` é obrigatório. Os nomes das bindings e secrets são se
 A migração segura foi adicionada ao `schema.sql`: cria apenas a tabela `rsvps` e o respetivo índice com `IF NOT EXISTS`, sem apagar nem alterar convites, definições ou fotografias. Execute novamente o conteúdo atualizado de `schema.sql` na mesma base D1 antes do deployment (os comandos existentes são idempotentes).
 
 O convidado consulta o PIN na página pública, vê o limite autorizado do convite e pode confirmar o número de pessoas (nunca acima do limite) ou informar que não comparecerá. A resposta é gravada no D1. O painel `/admin.html` tem a aba RSVP com totais de pessoas confirmadas, convites confirmados, pendentes e recusas.
+
+
+## Atualização — eventos independentes e convites cinematográficos
+
+- O administrador pode criar eventos separados para cada aniversariante, noivos ou anfitrião, definir o tipo, título, data, local e limite total de convidados.
+- Cada evento recebe um endereço público próprio no formato `/?evento=slug`, com configuração, tema, programação, fotografias, convites, RSVP e check-in separados.
+- O limite de convidados é validado no servidor antes de gerar novos convites. Os PINs e verificações são limitados ao evento selecionado.
+- A base D1 recebe automaticamente a tabela `events` e as colunas de associação dos registos antigos. Os dados existentes são associados ao evento principal `principal`; não são apagados.
+- A abertura foi ampliada para ocupar o ecrã inteiro, com selo central, abertura animada e fundos vetoriais próprios para dez categorias de evento. A programação pública apresenta uma etapa de cada vez, com avanço automático e controlo manual.
+- O `wrangler.jsonc` aponta para a nova D1 indicada pelo proprietário; a base antiga não é apagada nem alterada por este pacote.
+
+Nota visual: os fundos SVG incluídos são ilustrações vetoriais escaláveis. Fotografias reais específicas (por exemplo, imagens de pessoas, locais ou decoração) podem ser carregadas individualmente na galeria de cada evento pelo painel.
